@@ -8,7 +8,17 @@
 
 class Combat {
 public:
-    Combat(Enemy *enemy, Player *player);
+    Combat(Enemy *enemy, Player &player);
+
+    Combat(const Combat &) = delete;
+
+    Combat &operator=(const Combat &) = delete;
+
+    Combat(Combat &&) noexcept = delete;
+
+    Combat &operator=(Combat &&) noexcept = delete;
+
+    ~Combat() = default;
 
     void damageEnemy() const;
 
@@ -22,7 +32,6 @@ private:
     std::unique_ptr<CombatState> combatState;
     Enemy *enemy;
     Player *player;
-    inline static bool startedCombat = false;
     int randomDamage;
 
     void setState(std::unique_ptr<CombatState>);

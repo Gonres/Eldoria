@@ -22,7 +22,7 @@ public:
 
     void setPosition(Position position);
 
-    bool isInRange(Position playerPosition, Position otherPosition) const;
+    bool isInRange(Position otherPosition) const;
 
 protected:
     int hp;

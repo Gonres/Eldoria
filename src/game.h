@@ -1,5 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
+#include <memory>
+
 #include "domain/entities/player.h"
 #include "map/levels.h"
 #include "ui/menu.h"
@@ -7,6 +9,14 @@
 class Game {
 public:
     Game();
+
+    Game(const Game &) = delete;
+
+    Game &operator=(const Game &) = delete;
+
+    Game(Game &&) noexcept = delete;
+
+    Game &operator=(Game &&) noexcept = delete;
 
     ~Game();
 
@@ -17,7 +27,7 @@ public:
 private:
     Menu *menu;
     Levels *levels;
-    Player *player;
+    std::unique_ptr<Player> player;
 
     void displayGUI() const;
 
@@ -25,7 +35,7 @@ private:
 
     void displayPlayerProperties() const;
 
-    Player *initializePlayer();
+    std::unique_ptr<Player> initPlayer() const;
 };
 
 #endif //GAME_H

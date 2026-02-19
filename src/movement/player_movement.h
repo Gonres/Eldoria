@@ -7,7 +7,7 @@
 
 class PlayerMovement {
 public:
-    explicit PlayerMovement(Player *player);
+    explicit PlayerMovement(Player &player);
 
     void movePlayer(Map *map, const std::function<void()> &nextLevel,
                     const std::vector<Enemy *> &enemies) const;

@@ -10,7 +10,9 @@
 #include "../tools/global_settings.h"
 #include "../tools/keyboard_key.h"
 
-Combat::Combat(Enemy *enemy, Player *player) : enemy(enemy), player(player) {
+static bool startedCombat = false;
+
+Combat::Combat(Enemy *enemy, Player &player) : enemy(enemy), player(&player) {
     this->combatState = std::make_unique<PassiveState>();
     this->randomDamage = enemy->randomDamage();
 }
@@ -40,7 +42,7 @@ void Combat::endCombat() {
 
 void Combat::update() {
     if ((isPlayerInRange() && isKeyDown(KEY_F)) || enemy->isInRange(
-            player->getPosition(), enemy->getPosition())) {
+            player->getPosition())) {
         startCombat();
     }
 
@@ -50,14 +52,13 @@ void Combat::update() {
 }
 
 void Combat::damageEnemy() const {
-    if (player->isInRange(player->getPosition(), enemy->getPosition())) {
+    if (player->isInRange(enemy->getPosition())) {
         enemy->takeDamage(player->getTotalDamage());
     }
 }
 
 void Combat::damagePlayer() const {
-    if (Position::isInRangeOfOne(player->getPosition().x, player->getPosition().y,
-                                 enemy->getPosition().x, enemy->getPosition().y)) {
+    if (player->getPosition().isInRangeOfOne(enemy->getPosition())) {
         if (player->getTotalDefense() - enemy->getDamage() < 0) {
             player->takeDamage(randomDamage - player->getTotalDefense());
         }
@@ -70,19 +71,24 @@ void Combat::handleCombat() {
 }
 
 bool Combat::isPlayerInRange() const {
-    return player->isInRange(player->getPosition(), enemy->getPosition());
+    return player->isInRange(enemy->getPosition());
 }
 
 void Combat::displayCombatHeader() {
-    setColor(Colors::red);
-    std::cout << "\r------- IN Combat -------\n";
-    setColor(Colors::white);
+    if (startedCombat) {
+        // Player is in at least one fight, so draw the header
+        setColor(Colors::red);
+        std::cout << "\r------- IN COMBAT -------                                \n";
+        setColor(Colors::white);
+    } else {
+        // Player is in 0 fights, so clear the line
+        std::cout << "\r                                                         \r";
+    }
     std::flush(std::cout);
 }
 
 void Combat::handleCombatAttack() const {
-    if (Position::isInRangeOfOne(player->getPosition().x, player->getPosition().y,
-                                 enemy->getPosition().x, enemy->getPosition().y)) {
+    if (player->getPosition().isInRangeOfOne(enemy->getPosition())) {
         // Both sides deal damage
         std::cout << "\n\rYou hit " << enemyTypeToString(enemy->getEnemyType()) << ". ";
         if (player->getTotalDefense() - randomDamage < 0) {

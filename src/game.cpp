@@ -10,18 +10,16 @@
 #include "commands/npc/add_prisoner.h"
 #include "movement/enemy_movement.h"
 #include "movement/player_movement.h"
+#include "queries/player_provider.h"
 #include "tools/color.h"
 
-Game::Game() {
-    this->player = nullptr;
-    this->menu = new Menu();
+Game::Game() : menu(new Menu()), player(nullptr) {
     this->levels = new Levels();
 }
 
 Game::~Game() {
     delete menu;
     delete levels;
-    delete player;
 }
 
 void Game::render() {
@@ -31,6 +29,8 @@ void Game::render() {
             break;
         case Screen::roleMenu:
             menu->displayRoleMenu();
+            player = initPlayer();
+            // PlayerProvider::setPlayer(*player);
             break;
         case Screen::creditsMenu:
             menu->displayCreditsMenu();
@@ -41,21 +41,11 @@ void Game::render() {
         case Screen::cutscenes:
             menu->displayCutscenes();
             break;
-        case Screen::shopMain:
-            menu->getShop()->displayShopMain(menu->getSelected());
-            break;
-        case Screen::shopWeapons:
-            menu->getShop()->displayShopWeapons(menu->getSelected(), player);
-            break;
-        case Screen::shopArmor:
-            menu->getShop()->displayShopArmor(menu->getSelected(), player);
-            break;
-        case Screen::shopPotions:
-            menu->getShop()->displayShopPotions(menu->getSelected(), player);
-            break;
         case Screen::game:
-            initializePlayer();
-            player->checkStatus([this] { menu->changeScreenNormal(Screen::death); });
+            player->checkStatus();
+            if (!player->isAlive()) {
+                menu->changeScreenNormal(Screen::death);
+            }
             displayGUI();
             break;
         case Screen::death:
@@ -68,38 +58,38 @@ void Game::render() {
 }
 
 void Game::handleInputs() const {
-    // Handle movement on menu.
-    menu->handleMenuInput(player);
-    if (!(player && menu->getCurrentScreen() == Screen::game)) {
+    // Handle movement on a menu.
+    menu->handleMenuInput();
+    if (menu->getCurrentScreen() != Screen::game) {
         return;
     }
     // Handle player movement on the map.
-    PlayerMovement(player).movePlayer(levels->getMap(), [this] {
-                                          levels->nextLevel(player, [this] {
-                                              menu->changeScreenNormal(Screen::endScenes);
-                                          });
-                                      },
-                                      AddEnemy::getEnemies());
+    PlayerMovement(*player).movePlayer(levels->getMap(), [this] {
+                                           levels->nextLevel(*player, [this] {
+                                               menu->changeScreenNormal(Screen::endScenes);
+                                           });
+                                       },
+                                       AddEnemy::getEnemies());
     // Handle movement for enemies.
     for (Enemy *enemy: AddEnemy::getEnemies()) {
-        Combat(enemy, player).handleCombat();
+        Combat(enemy, *player).handleCombat();
         if (!AddEnemy::getEnemies().empty() && enemy->isAlive()) {
-            EnemyMovement(enemy).moveEnemy(levels->getMap(), player);
+            EnemyMovement(enemy).moveEnemy(levels->getMap(), *player);
             enemy->checkEnemyHp(
                 levels->getMap(),
-                [this, enemy] { Command::execute(LootEnemy(player, enemy)); }
+                [enemy, this] { Command::execute(LootEnemy(enemy, *player)); }
             );
         }
     }
     // Handle interaction with merchant
-    Command::execute(MerchantInteraction(AddMerchant::getMerchant(),
-                                         [this] { menu->changeScreenNormal(Screen::shopMain); }, player));
+    // Command::execute(MerchantInteraction(AddMerchant::getMerchant(),
+    //                                      [this] { menu->changeScreenNormal(Screen::shopMain); }, player));
     // Handle interaction with prisoner
     for (Prisoner *prisoner: AddPrisoner::getPrisoners()) {
-        Command::execute(PrisonerInteraction(prisoner, levels->getMap(), player));
+        Command::execute(PrisonerInteraction(prisoner, levels->getMap(), *player));
     }
-    // Handle interaction with player's mechanic to heal himself
-    Command::execute(HealingInteraction(player));
+    // Handle interaction with the player's mechanic to heal himself
+    Command::execute(HealingInteraction(*player));
 }
 
 void Game::displayGUI() const {
@@ -113,12 +103,12 @@ void Game::displayGUI() const {
 void Game::displayHelp() const {
     std::cout << "\n[WASD] Move around" << "\n";
     // Set the color based on whether any enemy is in range.
-    levels->isAnyEnemyInRange(player)
+    levels->isAnyEnemyInRange(*player)
         ? setColor(Colors::yellow)
         : setColor(Colors::white);
     std::cout << "[F] Fight" << "\n";
     setColor(Colors::white);
-    levels->isAnyPrisonerInRange(player) ||
+    levels->isAnyPrisonerInRange(*player) ||
     (AddMerchant::getMerchant() != nullptr && AddMerchant::getMerchant()->
      isAnyMerchantInRange(player->getPosition()))
         ? setColor(Colors::yellow)
@@ -148,22 +138,15 @@ void Game::displayPlayerProperties() const {
     std::cout << "CAVE: " << levels->getCurrentLevel() + 1 << " / " << levels->getMaps().size() << "   \n\n";
 }
 
-Player *createPlayer(const Role role) {
-    Player *warrior = new Player(Role::warrior, 100, 10, 3, 1);
-    Player *archer = new Player(Role::archer, 100, 6, 2, 2);
-    Player *mage = new Player(Role::mage, 100, 2, 1, 2);
-    switch (role) {
-        case Role::warrior: return warrior;
-        case Role::archer: return archer;
-        case Role::mage: return mage;
-        default: return warrior;
+std::unique_ptr<Player> Game::initPlayer() const {
+    switch (menu->chosenRole()) {
+        case Role::warrior:
+            return std::make_unique<Player>(Role::warrior, 100, 10, 3, 1);
+        case Role::archer:
+            return std::make_unique<Player>(Role::archer, 100, 6, 2, 2);
+        case Role::mage:
+            return std::make_unique<Player>(Role::mage, 100, 2, 1, 2);
+        default:
+            return std::make_unique<Player>(Role::warrior, 100, 10, 3, 1);
     }
 }
-
-Player *Game::initializePlayer() {
-    if (player == nullptr) {
-        player = createPlayer(menu->chosenRole());
-    }
-    return player;
-}
-

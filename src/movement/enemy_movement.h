@@ -9,12 +9,12 @@ class EnemyMovement {
 public:
     explicit EnemyMovement(Enemy *enemy);
 
-    void moveEnemy(Map *map, const Player *player) const;
+    void moveEnemy(Map *map, const Player &player) const;
 
 private:
     Enemy *enemy;
 
-    Position calculateNextPosition(const Player *player) const;
+    Position calculateNextPosition(const Player &player) const;
 
     void updatePosition(Map *map, Position nextPosition) const;
 };

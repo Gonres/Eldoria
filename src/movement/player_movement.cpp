@@ -1,9 +1,11 @@
 #include "player_movement.h"
 
+#include <bits/ranges_algo.h>
+
+#include "../queries/player_provider.h"
 #include "../tools/keyboard_key.h"
 
-PlayerMovement::PlayerMovement(Player *player) {
-    this->player = player;
+PlayerMovement::PlayerMovement(Player &player) : player(&player) {
 }
 
 void PlayerMovement::movePlayer(Map *map, const std::function<void()> &nextLevel,
@@ -22,14 +24,13 @@ void PlayerMovement::movePlayer(Map *map, const std::function<void()> &nextLevel
 }
 
 bool PlayerMovement::isBlockedByEnemy(const std::vector<Enemy *> &enemies) const {
-    for (const Enemy *enemy: enemies) {
-        if (enemy->isAggroed() &&
-            Position::isInRangeOfOne(player->getPosition().x, player->getPosition().y,
-                                     enemy->getPosition().x, enemy->getPosition().y)) {
-            return true;
+    return std::ranges::any_of(
+        enemies,
+        [this](const Enemy *enemy) {
+            return enemy->isAggroed() &&
+                   player->getPosition().isInRangeOfOne(enemy->getPosition());
         }
-    }
-    return false;
+    );
 }
 
 Position PlayerMovement::calculateNextPosition() const {

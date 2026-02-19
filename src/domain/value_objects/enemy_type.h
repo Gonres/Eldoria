@@ -5,9 +5,11 @@
 #ifndef ENEMY_TYPE_H
 #define ENEMY_TYPE_H
 
+#include <string>
+
 enum class EnemyType { mummy, gargoyle, ghoul, basilisk, necromancer };
 
-inline const char *enemyTypeToString(const EnemyType type) {
+inline std::string enemyTypeToString(const EnemyType type) {
     switch (type) {
         case EnemyType::mummy: return "Mummy";
         case EnemyType::gargoyle: return "Gargoyle";

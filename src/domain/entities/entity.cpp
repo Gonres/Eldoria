@@ -36,12 +36,9 @@ void Entity::setPosition(const Position position) {
     this->position = position;
 }
 
-bool Entity::isInRange(const Position playerPosition, const Position otherPosition) const {
-    if (range >= Position::getDistanceX(playerPosition.x, otherPosition.x)
-        && range >= Position::getDistanceY(playerPosition.y, otherPosition.y)) {
-        return true;
-    }
-    return false;
+bool Entity::isInRange(const Position otherPosition) const {
+    return range >= position.getDistanceX(otherPosition)
+           && range >= position.getDistanceY(otherPosition);
 }
 
 

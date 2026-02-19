@@ -4,7 +4,7 @@
 
 #include "merchant.h"
 
-Merchant::Merchant(const Position position): position(position) {
+Merchant::Merchant(const Position position) : position(position) {
 }
 
 Position Merchant::getPosition() const {
@@ -12,9 +12,5 @@ Position Merchant::getPosition() const {
 }
 
 bool Merchant::isAnyMerchantInRange(const Position playerPosition) const {
-    if (Position::isInRangeOfOne(playerPosition.x, playerPosition.y,
-                                 position.x, position.y)) {
-        return true;
-    }
-    return false;
+    return position.isInRangeOfOne(playerPosition);
 }

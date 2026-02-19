@@ -6,7 +6,7 @@
 
 class HealingInteraction final : public Command {
 public:
-    explicit HealingInteraction(Player *player);
+    explicit HealingInteraction(Player &player);
 
     void execute() override;
 

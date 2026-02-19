@@ -11,7 +11,7 @@ void FightState::handleCombat(const Combat &combat) {
     if (isKeyDown(KEY_F)) {
         combat.damageEnemy();
     }
-    if (isKeyDown(KEY_F) || movementKeys()) {
+    if (isKeyDown(KEY_F) && !movementKeys()) {
         combat.damagePlayer();
     }
 }

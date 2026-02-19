@@ -14,14 +14,12 @@ Menu::Menu() {
     m_selected = 0;
     m_currentScreen = Screen::mainMenu;
     m_scene = new Scenes();
-    m_shop = new Shop([this](const Screen screen) { changeScreen(screen); });
     playerRole = Role::warrior;
     m_startedGameForTheFirstTime = false;
 }
 
 Menu::~Menu() {
     delete m_scene;
-    delete m_shop;
 }
 
 void Menu::changeScreenNormal(const Screen newScreen) {
@@ -31,16 +29,6 @@ void Menu::changeScreenNormal(const Screen newScreen) {
 }
 
 void Menu::changeScreen(const Screen newScreen) {
-    if (m_currentScreen == Screen::shopMain && isKeyDown(ESCAPE)) {
-        return;
-    }
-    if ((m_currentScreen == Screen::shopArmor || m_currentScreen == Screen::shopPotions || m_currentScreen ==
-         Screen::shopWeapons) && isKeyDown(ESCAPE)) {
-        GlobalSettings::clearConsoleOnNewScreen();
-        m_selected = 0;
-        m_currentScreen = Screen::shopMain;
-        return;
-    }
     if (m_currentScreen != Screen::mainMenu && isKeyDown(ESCAPE)) {
         GlobalSettings::clearConsoleOnNewScreen();
         m_selected = 0;
@@ -55,10 +43,6 @@ Screen Menu::getCurrentScreen() const {
     return m_currentScreen;
 }
 
-Shop *Menu::getShop() const {
-    return m_shop;
-}
-
 int Menu::getSelected() const {
     return m_selected;
 }
@@ -67,11 +51,11 @@ Role Menu::chosenRole() const {
     return playerRole;
 }
 
-void Menu::handleMenuInput(Player *player) {
+void Menu::handleMenuInput() {
     switch (m_currentScreen) {
         case Screen::mainMenu:
             if (isKeyDown(ESCAPE)) {
-                Application::shutdown();
+                Application::getInstance().shutdown();
                 break;
             }
             navigateMenu(4);
@@ -87,22 +71,6 @@ void Menu::handleMenuInput(Player *player) {
         case Screen::howToPlayMenu:
             navigateMenu(1);
             break;
-        case Screen::shopMain:
-            navigateMenu(4);
-            m_shop->confirmSelectionShopMain(m_selected);
-            break;
-        case Screen::shopArmor:
-            navigateMenu(3);
-            m_shop->confirmSelectionShopArmor(m_selected, player);
-            break;
-        case Screen::shopPotions:
-            navigateMenu(1);
-            m_shop->confirmSelectionShopPotions(m_selected, player);
-            break;
-        case Screen::shopWeapons:
-            navigateMenu(3);
-            m_shop->confirmSelectionShopWeapons(m_selected, player);
-            break;
         case Screen::cutscenes:
             confirmCutscene();
             break;
@@ -111,7 +79,7 @@ void Menu::handleMenuInput(Player *player) {
             break;
         case Screen::death:
             if (isKeyDown('\0') || isKeyDown(ENTER) || isKeyDown(ESCAPE)) {
-                Application::shutdown();
+                Application::getInstance().shutdown();
                 break;
             }
             break;
@@ -221,7 +189,7 @@ void Menu::confirmSelectionMainMenu() {
             break;
         case 3:
             if (isKeyDown(ENTER)) {
-                Application::shutdown();
+                Application::getInstance().shutdown();
             }
             break;
         default: break;
@@ -261,7 +229,7 @@ void Menu::confirmEndScenes() const {
     m_scene->incrementCurrentScene();
     GlobalSettings::clearConsoleOnNewScreen();
     if (m_scene->getCurrentScene() > 2) {
-        Application::shutdown();
+        Application::getInstance().shutdown();
         m_scene->setCurrentScene(0);
     }
 }

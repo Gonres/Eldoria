@@ -18,6 +18,18 @@ Player::Player(const Role role, const int hp, const int damage, const int armor,
     this->coins = 0;
 }
 
+Player::~Player() {
+    for (const auto weapon: weapons) {
+        delete weapon;
+    }
+    for (const auto armor: armors) {
+        delete armor;
+    }
+    for (const auto potion: potions) {
+        delete potion;
+    }
+}
+
 void Player::levelUp() {
     level += 1;
     xp -= 100;
@@ -46,12 +58,11 @@ void Player::levelUp() {
     }
 }
 
-void Player::checkStatus(const std::function<void()> &changeScreen) {
+void Player::checkStatus() {
     if (xp >= 100) {
         levelUp();
     } else if (hp <= 0) {
         setAlive(false);
-        changeScreen();
     }
 }
 

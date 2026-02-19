@@ -12,7 +12,7 @@
 
 class PrisonerInteraction final : public Command {
 public:
-    PrisonerInteraction(Prisoner *prisoner, Map *map, Player *player);
+    PrisonerInteraction(Prisoner *prisoner, Map *map, Player &player);
 
     void execute() override;
 

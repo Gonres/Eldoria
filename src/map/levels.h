@@ -18,7 +18,7 @@ public:
 
     void renderCurrentLevel() const;
 
-    void nextLevel(Player *player, const std::function<void()> &changeScreen);
+    void nextLevel(Player &player, const std::function<void()> &changeScreen);
 
     Map *getMap() const;
 
@@ -26,9 +26,9 @@ public:
 
     int getCurrentLevel() const;
 
-    bool isAnyPrisonerInRange(const Player *player);
+    bool isAnyPrisonerInRange(const Player &player);
 
-    bool isAnyEnemyInRange(const Player *player);
+    bool isAnyEnemyInRange(const Player &player);
 
 private:
     int currentLevel;

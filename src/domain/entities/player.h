@@ -17,7 +17,9 @@ class Player : public Entity {
 public:
     Player(Role role, int hp, int damage, int armor, int range);
 
-    void checkStatus(const std::function<void()> &changeScreen);
+    ~Player();
+
+    void checkStatus();
 
     void levelUp();
 

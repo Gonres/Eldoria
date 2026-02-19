@@ -5,7 +5,6 @@
 #ifndef MENU_H
 #define MENU_H
 #include "scenes.h"
-#include "shop.h"
 #include "../domain/value_objects/screen.h"
 
 class Menu {
@@ -39,9 +38,7 @@ public:
     Screen getCurrentScreen() const;
 
     //Functionality
-    void handleMenuInput(Player *player);
-
-    Shop *getShop() const;
+    void handleMenuInput();
 
     int getSelected() const;
 
@@ -51,7 +48,6 @@ private:
     int m_selected;
     Screen m_currentScreen;
     Scenes *m_scene;
-    Shop *m_shop;
     Role playerRole;
     bool m_startedGameForTheFirstTime;
 

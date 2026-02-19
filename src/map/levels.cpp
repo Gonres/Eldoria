@@ -5,9 +5,11 @@
 #include <unordered_map>
 
 #include "../tools/global_settings.h"
+#include "../queries/player_provider.h"
 
 Levels::Levels() {
     this->currentLevel = 0;
+    this->maps = {};
     maps.reserve(20); // Reserve memory for the number of caves.
     maps.emplace_back(new Map(8, 10, DoorPosition::bottomDoor)); //level 0
     maps.emplace_back(new Map(10, 15, DoorPosition::leftDoor)); //level 1
@@ -77,18 +79,18 @@ void Levels::renderCurrentLevel() const {
     }
 }
 
-void Levels::nextLevel(Player *player, const std::function<void()> &changeScreen) {
+void Levels::nextLevel(Player &player, const std::function<void()> &changeScreen) {
     if (currentLevel + 1 < maps.size()) {
         clearCharactersFromPreviousLevel();
         GlobalSettings::clearConsoleOnNewScreen();
         const DoorPosition lastDoorPosition = maps[currentLevel]->getDoorPosition();
         // Advance to the next level
         ++currentLevel;
-        player->addXp(10);
+        player.addXp(10);
 
         const Position newPlayerPosition = maps[currentLevel]->getStartingPosition(lastDoorPosition);
         // Put player on the side which he walked from
-        player->setPosition(newPlayerPosition);
+        player.setPosition(newPlayerPosition);
         maps[currentLevel]->putCharacterInPosition(newPlayerPosition, '@');
     } else {
         changeScreen();
@@ -246,22 +248,18 @@ void Levels::level19() const {
     Command::execute(AddEnemy(maps[currentLevel], EnemyType::necromancer, Position{4, 5}));
 }
 
-bool Levels::isAnyPrisonerInRange(const Player *player) {
+bool Levels::isAnyPrisonerInRange(const Player &player) {
     return std::ranges::any_of(
         AddPrisoner::getPrisoners(),
-        [player](const Prisoner *prisoner) {
-            return Position::isInRangeOfOne(
-                player->getPosition().x,
-                player->getPosition().y,
-                prisoner->getPosition().x,
-                prisoner->getPosition().y);
+        [&](const Prisoner *prisoner) {
+            return player.getPosition().isInRangeOfOne(prisoner->getPosition());
         });
 }
 
-bool Levels::isAnyEnemyInRange(const Player *player) {
+bool Levels::isAnyEnemyInRange(const Player &player) {
     return std::ranges::any_of(
         AddEnemy::getEnemies(),
-        [player](const Enemy *enemy) {
-            return player->isInRange(player->getPosition(), enemy->getPosition());
+        [&](const Enemy *enemy) {
+            return player.isInRange(enemy->getPosition());
         });
 }

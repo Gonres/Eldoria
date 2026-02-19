@@ -32,8 +32,6 @@ add_executable(gameRPG
         src/domain/value_objects/merchant.h
         src/domain/value_objects/prisoner.cpp
         src/domain/value_objects/prisoner.h
-        src/ui/shop.cpp
-        src/ui/shop.h
         src/commands/enemy/add_enemy.cpp
         src/commands/enemy/add_enemy.h
         src/domain/entities/mummy.cpp
@@ -85,4 +83,13 @@ add_executable(gameRPG
         src/builder.h
         src/commands/command.h
         src/tools/keyboard_key.h
+        src/queries/player_provider.cpp
+        src/queries/player_provider.h
+        src/commands/add_player.cpp
+        src/commands/add_player.h
+        src/layer.cpp
+        src/layer.h
+        src/ui/layers/menu_layer.cpp
+        src/ui/layers/menu_layer.h
 )
+

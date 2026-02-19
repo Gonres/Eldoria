@@ -7,4 +7,13 @@
 
 enum class Role { warrior, archer, mage };
 
+inline const char *roleToString(const Role role) {
+    switch (role) {
+        case Role::warrior: return "warrior";
+        case Role::archer: return "archer";
+        case Role::mage: return "mage";
+        default: return "unknown";
+    }
+}
+
 #endif //ROLE_H

@@ -2,8 +2,7 @@
 #define SCREEN_H
 
 enum class Screen {
-    mainMenu, roleMenu, creditsMenu, howToPlayMenu, cutscenes, game, shopMain, shopWeapons, shopArmor, shopPotions,
-    death, endScenes
+    mainMenu, roleMenu, creditsMenu, howToPlayMenu, cutscenes, game, death, endScenes
 };
 
 #endif //SCREEN_H

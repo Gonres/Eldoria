@@ -1,12 +1,13 @@
 #include "enemy_movement.h"
 
+#include "../queries/player_provider.h"
 #include "../tools/keyboard_key.h"
 
 EnemyMovement::EnemyMovement(Enemy *enemy) {
     this->enemy = enemy;
 }
 
-void EnemyMovement::moveEnemy(Map *map, const Player *player) const {
+void EnemyMovement::moveEnemy(Map *map, const Player &player) const {
     if (!enemy->isAlive()) {
         return;
     }
@@ -22,14 +23,14 @@ void EnemyMovement::moveEnemy(Map *map, const Player *player) const {
     }
 }
 
-Position EnemyMovement::calculateNextPosition(const Player *player) const {
+Position EnemyMovement::calculateNextPosition(const Player &player) const {
     Position nextPosition = enemy->getPosition();
 
-    if (Position::getDistanceX(player->getPosition().x, nextPosition.x) >
-        Position::getDistanceX(player->getPosition().y, nextPosition.y)) {
-        nextPosition.x += player->getPosition().x > nextPosition.x ? 1 : -1;
+    if (player.getPosition().getDistanceX(nextPosition) >
+        player.getPosition().getDistanceY(nextPosition)) {
+        nextPosition.x += player.getPosition().x > nextPosition.x ? 1 : -1;
     } else {
-        nextPosition.y += player->getPosition().y > nextPosition.y ? 1 : -1;
+        nextPosition.y += player.getPosition().y > nextPosition.y ? 1 : -1;
     }
 
     return nextPosition;
